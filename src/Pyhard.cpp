@@ -53,8 +53,15 @@ int main(int argc, char* argv[]) {
   // HepMC3 writer
   HepMC3::WriterAsciiHepMC2 hepmcOutput(outFile);
   HepMC3::Pythia8ToHepMC3 toHepMC;
-    while(pythia.next()) {
-        
+    while(true) {
+        if(!pythia.next()) {
+            if (pythia.info.atEndOfFile()) break;
+    
+            pythia.event.list();
+            continue;
+        }
+
+
         // to hepmc
         HepMC3::GenEvent hepmcEvent;
         toHepMC.fill_next_event(pythia, &hepmcEvent);
