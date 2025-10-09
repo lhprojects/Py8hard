@@ -16,12 +16,19 @@ int main(int argc, char* argv[]) {
   std::string inFile  = argv[1];
   std::string outFile = argv[2];
 
+  std::vector<std::string> options;
+  for(int i = 3; i < argc; ++i) {
+    options.push_back(argv[i]);
+  }
   // Set up PYTHIA
   Pythia8::Pythia pythia;
 
   // Read LHE input from WHIZARD.
   pythia.readString("Beams:frameType = 4");
   pythia.readString("Beams:LHEF = " + inFile);
+
+
+  pythia.readString("25:m0 = 125.0");
 
   // You said LHE already includes ISR.
   // Avoid double counting:
@@ -33,6 +40,9 @@ int main(int argc, char* argv[]) {
   pythia.readString("PartonLevel:FSR = on");
   pythia.readString("HadronLevel:Hadronize = on");
 
+  for(auto opt : options) {
+    pythia.readString(opt);
+  }
   // Initialize
   if (!pythia.init()) {
     std::cerr << "PYTHIA init failed.\n";
